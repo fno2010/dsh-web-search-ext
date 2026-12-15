@@ -1512,11 +1512,12 @@ function apply(ctx) {
 		fallback: false,
 		unavailable: true
 	};
-	ctx.slots.inject("settings.plugins.tab", () => ctx.slots.register({
-		name: "settings.plugins.tab",
+	ctx.slots.inject("settings.section", () => ctx.slots.register({
+		name: "settings.section",
 		id: NS,
 		order: 30,
 		label: () => t("title"),
+		locale: NS,
 		inject: () => ({
 			t,
 			scope,
@@ -3057,11 +3058,12 @@ function apply(ctx) {
 		fallback: false,
 		unavailable: true
 	};
-	ctx.slots.inject("settings.plugins.tab", () => ctx.slots.register({
-		name: "settings.plugins.tab",
+	ctx.slots.inject("settings.section", () => ctx.slots.register({
+		name: "settings.section",
 		id: NS,
 		order: 30,
 		label: () => t("title"),
+		locale: NS,
 		inject: () => ({
 			t,
 			scope,

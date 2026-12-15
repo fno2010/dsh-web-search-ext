@@ -537,7 +537,23 @@ const tEcho = (key, params) =>
 	ok("committed bundle: web_search toolview registration shadows host web-toolview (priority < 0, both entry ids)");
 }
 
+{
+	const bundle = readFileSync(new URL("../client/client.js", import.meta.url), "utf8");
+	// The settings card is registered as a `settings.section` entry (the
+	// dsh 0.3 Settings ledger; also rendered by the Plugins page's bundle
+	// row). The removed 0.2-only `settings.plugins.tab` slot must be gone —
+	// registering only that silent slot is exactly how the card vanished on
+	// 0.3. Anchor on the WebSearchExtCard component registration, one per
+	// entry id (link + npm install form).
+	const regRe = /ctx\.slots\.register\(\s*\{[\s\S]*?\},\s*WebSearchExtCard\)/g;
+	const hits = [...bundle.matchAll(regRe)].filter(([opts]) =>
+		/name:\s*"settings\.section"/.test(opts) && /id:\s*NS\b/.test(opts));
+	assert.equal(hits.length, 2, "bundle registers the settings section under both entry ids");
+	assert.ok(!/name:\s*"settings\.plugins\.tab"/.test(bundle), "the 0.2-only settings.plugins.tab slot is not used");
+	ok("committed bundle: settings card registers settings.section (both entry ids)");
+}
+
 // Sentinel: the scenario count lives in-test, never in docs.
-assert.equal(passed, 25, "scenario sentinel");
+assert.equal(passed, 26, "scenario sentinel");
 
 console.log(`\nAll ${passed} toolview model scenarios passed.`);

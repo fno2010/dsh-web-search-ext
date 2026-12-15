@@ -1,9 +1,12 @@
 // Client module for dsh-web-search-ext (see docs/settings-ui-plan.md).
 //
-// Registers a card into Settings → Plugins → configurable via the keyed
-// `settings.plugin.item` slot (key = settings namespace "web-search-ext"):
-// five settings fields (settings.mutate via the derived settings scope) and
-// two API-key inputs (credentials.set; blank keeps the stored key).
+// Registers a card into the Settings section ledger (`settings.section`,
+// id = settings namespace "web-search-ext"): five settings fields
+// (settings.mutate via the derived settings scope) and two API-key inputs
+// (credentials.set; blank keeps the stored key). dsh 0.3 renders the same
+// section in Settings and on the plugin's row in the Plugins page; dsh 0.2
+// renders it in its Settings shell too (the old Settings → Built-in plugins
+// tab slot `settings.plugins.tab` is gone in 0.3).
 //
 // The card chrome is a 1:1 mirror of the host's PluginCard / fields-module
 // design language (same tokens, same layout, host chevron icon, tsdown CSS
@@ -695,12 +698,18 @@ function apply(ctx) {
     commandRegistration = { name: null, fallback: false, unavailable: true };
   }
 
-  // Settings → Plugins tab: one card for this plugin's Host entry.
-  ctx.slots.inject("settings.plugins.tab", () => ctx.slots.register({
-    name: "settings.plugins.tab",
+  // Settings page for this plugin. dsh 0.3 removed the Settings → Built-in
+  // plugins section (and its `settings.plugins.tab` slot) and renders plugin
+  // configuration through the `settings.section` ledger instead — in Settings
+  // and, for a listed bundle, on the package's row in the Plugins page. dsh
+  // 0.2 renders the same `settings.section` slot directly in its Settings
+  // shell, so one registration serves both lines.
+  ctx.slots.inject("settings.section", () => ctx.slots.register({
+    name: "settings.section",
     id: NS,
     order: 30,
     label: () => t("title"),
+    locale: NS,
     inject: () => ({ t, scope, api, remote })
   }, WebSearchExtCard));
 

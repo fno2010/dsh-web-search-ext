@@ -49,7 +49,7 @@ dsh plugin --profile web add ./path/to/dsh-web-search-ext
 
 安装插件后需要重启正在运行的 `dsh web` 进程（profile 的 bundle 列表在启动时解析）。之后改配置是热加载的——不用重启。
 
-支持的 harness 版本：dsh 0.2.x（`>=0.2.1-rc.1 <0.3.0-0`）与 0.3.x（`>=0.3.0-rc.1 <0.4.0-0`）。插件注入了 `agents` 服务：0.3 的 web 工具就绪注册表在注册 `web_fetch` 时会读取它（0.2 也提供同一服务，因此同一份 inject 列表同时兼容两条线）。
+支持的 harness 版本：dsh 0.2.x（`>=0.2.1-rc.1 <0.3.0-0 || >=0.2.2-rc.1 <0.3.0-0`）与 0.3.x（`>=0.3.0-rc.1 <0.4.0-0`）。插件注入了 `agents` 服务：0.3 的 web 工具就绪注册表在注册 `web_fetch` 时会读取它（0.2 也提供同一服务，因此同一份 inject 列表同时兼容两条线）。
 
 bundle patch 通过设置 `web.searchProvider: web-search-ext` 让本插件接管内置 `web_search` 工具，并设置 `web.fetchProvider: web-search-ext` 接管 `web_fetch`。官方 `deepseek-official` 提供方保持注册但不使用；显式选择同时避免了 `WEB_PROVIDER_AMBIGUOUS`。
 

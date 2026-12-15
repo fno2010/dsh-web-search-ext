@@ -83,7 +83,7 @@ function makeCtx({ globalTools = {}, scopedTools = {} } = {}) {
 		},
 		systemPrompt: {
 			section: (spec) => sections.push(spec),
-			getSectionOrder: (key) => (key === "TOOL_WEB_FETCH" ? 111 : 0)
+			getSectionOrder: (key) => (key === "TOOL_WEB_FETCH" ? 2100 : 0)
 		},
 		agents: {
 			list: () => []
@@ -127,10 +127,10 @@ await ok("registers the stock web_fetch tool when it is absent", async () => {
 	assert.equal(def.timeoutMs, 30000, "stock tool timeout (DEFAULT_WEB_TOOL_TIMEOUT_MS)");
 });
 
-await ok("adds the stock web_fetch system-prompt section (order 111)", async () => {
+await ok("adds the stock web_fetch system-prompt section (host order 2100)", async () => {
 	const section = sections.find((s) => s.name === "tool:web_fetch");
 	assert.ok(section, "the tool's prompt section must be registered");
-	assert.equal(section.order, 111);
+	assert.equal(section.order, 2100);
 });
 
 await ok("execution routes through the ctx.web seam (our pinned provider)", async () => {

@@ -49,7 +49,7 @@ dsh plugin --profile web add ./path/to/dsh-web-search-ext
 
 Installing a plugin requires restarting the running `dsh web` process (the profile bundle list is resolved at boot). Config changes afterwards are hot — no restart.
 
-Supported harness lines: dsh 0.2.x (`>=0.2.1-rc.1 <0.3.0-0`) and 0.3.x (`>=0.3.0-rc.1 <0.4.0-0`). The plugin injects the `agents` service, which the 0.3 web-tool readiness registry reads when registering `web_fetch` (`0.2` provides the same service, so one inject list serves both lines).
+Supported harness lines: dsh 0.2.x (`>=0.2.1-rc.1 <0.3.0-0 || >=0.2.2-rc.1 <0.3.0-0`) and 0.3.x (`>=0.3.0-rc.1 <0.4.0-0`). The plugin injects the `agents` service, which the 0.3 web-tool readiness registry reads when registering `web_fetch` (`0.2` provides the same service, so one inject list serves both lines).
 
 The bundle patch selects this provider for the `web_search` tool (`web.searchProvider: web-search-ext`) and for `web_fetch` (`web.fetchProvider: web-search-ext`). The official `deepseek-official` provider stays registered but unused; the explicit selection also prevents `WEB_PROVIDER_AMBIGUOUS`.
 

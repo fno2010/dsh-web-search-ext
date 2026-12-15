@@ -46,6 +46,7 @@
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import semver from "semver";
 import { applyEntryPatches, parseEntryYaml } from "@deepseek-ai/cordis-plugin-include";
 
 let passed = 0;
@@ -211,20 +212,37 @@ ok("package.json declares @deepseek-ai/dsh-tool-web (the apply-time tool registr
 	);
 });
 
-ok("package.json engines and peer ranges cover the 0.3 harness line", () => {
+ok("engines and peer ranges admit the 0.2.1/0.2.2/0.3 lines and reject 0.4 prereleases", () => {
 	const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-	const range = manifest.engines?.dsh;
-	assert.ok(typeof range === "string", "engines.dsh must be declared");
-	assert.ok(range.includes(">=0.3.0-rc.1 <0.4.0-0"), "engines.dsh must admit the 0.3 prerelease line");
-	for (const peer of [
-		"@deepseek-ai/dsh-credentials",
-		"@deepseek-ai/dsh-launch-environment",
-		"@deepseek-ai/dsh-tool-web",
-		"@deepseek-ai/dsh-web"
-	]) {
-		const peerRange = manifest.peerDependencies?.[peer];
-		assert.ok(typeof peerRange === "string", `${peer} must declare a peer range`);
-		assert.ok(peerRange.includes(">=0.3.0-rc.1 <0.4.0-0"), `${peer} peer range must admit the 0.3 prerelease line`);
+	const ranges = {
+		"engines.dsh": manifest.engines?.dsh,
+		"@deepseek-ai/dsh-credentials": manifest.peerDependencies?.["@deepseek-ai/dsh-credentials"],
+		"@deepseek-ai/dsh-launch-environment": manifest.peerDependencies?.["@deepseek-ai/dsh-launch-environment"],
+		"@deepseek-ai/dsh-tool-web": manifest.peerDependencies?.["@deepseek-ai/dsh-tool-web"],
+		"@deepseek-ai/dsh-web": manifest.peerDependencies?.["@deepseek-ai/dsh-web"]
+	};
+	// Strict node-semver coverage (npm peer resolution): prerelease branches
+	// must name the line explicitly (0.2.1-rc.1, 0.2.2-rc.1, 0.3.0-rc.1).
+	const accept = [
+		"0.2.1-rc.1",
+		"0.2.1",
+		"0.2.2-rc.5",
+		"0.2.2",
+		"0.2.3",
+		"0.3.0-rc.1",
+		"0.3.0-rc.2",
+		"0.3.0",
+		"0.3.7"
+	];
+	const reject = ["0.2.1-rc.0", "0.3.0-rc.0", "0.4.0-rc.1", "0.4.0"];
+	for (const [name, range] of Object.entries(ranges)) {
+		assert.ok(typeof range === "string", `${name} range must be declared`);
+		for (const version of accept) {
+			assert.ok(semver.satisfies(version, range), `${name} must accept ${version}: ${range}`);
+		}
+		for (const version of reject) {
+			assert.ok(!semver.satisfies(version, range), `${name} must reject ${version}: ${range}`);
+		}
 	}
 });
 

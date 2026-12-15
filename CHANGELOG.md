@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.4.1] - 2026-12-15
+
+### Fixed
+
+- **Settings card on DeepSeek Harness 0.3**: the card registered the removed 0.2-only `settings.plugins.tab` slot, so it vanished on 0.3 (Settings → Built-in plugins and `@deepseek-ai/dsh-client-ui-settings-plugins` are gone). It now registers a `settings.section` entry (`id: web-search-ext`), which dsh 0.3 renders in Settings and on the plugin's bundle/row page in the Plugins page (**Configure**), and dsh 0.2 renders in its Settings shell.
+
+### Changed
+
+- Attribution user-agent bumped to `dsh-web-search-ext/0.4.1`.
+
 ## [0.4.0] - 2026-12-15
 
 ### Fixed

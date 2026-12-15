@@ -15,7 +15,7 @@ if (typeof document !== "undefined" && document.querySelector("style[data-plugin
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 let react = require("react");
 let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
-//#region src/client/locales.js
+// src/client/locales.js
 const en = {
 	title: "Web Search (ext)",
 	description: "Multi-backend web_search provider: Exa + Firecrawl, automatic failover, per-backend 429 cooldowns.",
@@ -190,8 +190,7 @@ const zh = {
 	"cmd.lineFallback": "斜杠命令：/{name}（/{primary} 已被占用）",
 	"cmd.lineUnavail": "斜杠命令不可用（/search-engine 与 /web-search-engine 均被占用）"
 };
-//#endregion
-//#region src/client/model.js
+// src/client/model.js
 /** Marker label → visual tone. Closed list, keyed by the EXACT marker text
 *  our verify.js MARKERS emits — an unknown bracket prefix in a snippet is
 *  not a marker (avoids false-positive badges on `[Some Title]` snippets). */
@@ -443,8 +442,7 @@ function webSearchCardModel(block) {
 	}
 	return model;
 }
-//#endregion
-//#region src/client/health.js
+// src/client/health.js
 /** Same-origin route the Health tab fetches (host lib/health.js). */
 const HEALTH_ROUTE = "/web-search-ext/health";
 /** Same-origin route the "Test now" button POSTs to (host lib/index.js, G3). */
@@ -593,8 +591,7 @@ function ageOf(then, now = Date.now()) {
 	if (!isFiniteNumber(now)) return null;
 	return formatDuration(Math.max(0, now - then));
 }
-//#endregion
-//#region src/client/row.module.css
+// src/client/row.module.css
 var row_module_default = {
 	"answerText": "row-module__answerText",
 	"badge": "row-module__badge",
@@ -641,8 +638,7 @@ var row_module_default = {
 	"truncatedNote": "row-module__truncatedNote",
 	"visuallyHidden": "row-module__visuallyHidden"
 };
-//#endregion
-//#region src/client/row.js
+// src/client/row.js
 /** Title fallback when a source ships no title (usually keyless paths). */
 function hostnameOf(url) {
 	try {
@@ -777,8 +773,7 @@ function WebSearchRow({ block, inspect, t }) {
 		onClick: inspect
 	}, [(0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.IconInspectOutlineRegular, {}), t("row.inspect")]) : null)));
 }
-//#endregion
-//#region src/client/command.js
+// src/client/command.js
 /**
 * Primary command name and its fallback. The host's contribution registry
 * rejects a duplicate name at register time (and a host-catalog collision
@@ -872,8 +867,7 @@ function commandOptions({ t, preferred, exaKey, fcKey, fcKeyless, health }) {
 		}
 	];
 }
-//#endregion
-//#region src/client/settings-model.js
+// src/client/settings-model.js
 /** The closed set of host-accepted verification tiers, in card display order. */
 const VERIFY_LEVELS = Object.freeze([
 	"off",
@@ -894,8 +888,7 @@ const VERIFY_LEVEL_DEFAULT = "liveness";
 function effectiveVerifyLevel(stored) {
 	return VERIFY_LEVELS.includes(stored) ? stored : VERIFY_LEVEL_DEFAULT;
 }
-//#endregion
-//#region src/client/card.module.css
+// src/client/card.module.css
 var card_module_default = {
 	"badge": "card-module__badge",
 	"badgeMuted": "card-module__badgeMuted",
@@ -934,8 +927,7 @@ var card_module_default = {
 	"tabs": "card-module__tabs",
 	"wsx-rot": "card-module__wsx-rot"
 };
-//#endregion
-//#region src/client/index.js
+// src/client/index.js
 const NS = "web-search-ext";
 const EXA_REF = "EXA_API_KEY";
 const FC_REF = "FIRECRAWL_API_KEY";
@@ -1540,7 +1532,6 @@ function apply(ctx) {
 	}, WebSearchRow));
 }
 const name = "web-search-ext";
-//#endregion
 exports.apply = apply;
 exports.inject = inject;
 exports.name = name;
@@ -1569,7 +1560,7 @@ if (typeof document !== "undefined" && document.querySelector("style[data-plugin
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 let react = require("react");
 let _deepseek_ai_dsh_client_ui_primitives = require("@deepseek-ai/dsh-client-ui-primitives");
-//#region src/client/locales.js
+// src/client/locales.js
 const en = {
 	title: "Web Search (ext)",
 	description: "Multi-backend web_search provider: Exa + Firecrawl, automatic failover, per-backend 429 cooldowns.",
@@ -1744,8 +1735,7 @@ const zh = {
 	"cmd.lineFallback": "斜杠命令：/{name}（/{primary} 已被占用）",
 	"cmd.lineUnavail": "斜杠命令不可用（/search-engine 与 /web-search-engine 均被占用）"
 };
-//#endregion
-//#region src/client/model.js
+// src/client/model.js
 /** Marker label → visual tone. Closed list, keyed by the EXACT marker text
 *  our verify.js MARKERS emits — an unknown bracket prefix in a snippet is
 *  not a marker (avoids false-positive badges on `[Some Title]` snippets). */
@@ -1997,8 +1987,7 @@ function webSearchCardModel(block) {
 	}
 	return model;
 }
-//#endregion
-//#region src/client/health.js
+// src/client/health.js
 /** Same-origin route the Health tab fetches (host lib/health.js). */
 const HEALTH_ROUTE = "/web-search-ext/health";
 /** Same-origin route the "Test now" button POSTs to (host lib/index.js, G3). */
@@ -2147,8 +2136,7 @@ function ageOf(then, now = Date.now()) {
 	if (!isFiniteNumber(now)) return null;
 	return formatDuration(Math.max(0, now - then));
 }
-//#endregion
-//#region src/client/row.module.css
+// src/client/row.module.css
 var row_module_default = {
 	"answerText": "row-module__answerText",
 	"badge": "row-module__badge",
@@ -2195,8 +2183,7 @@ var row_module_default = {
 	"truncatedNote": "row-module__truncatedNote",
 	"visuallyHidden": "row-module__visuallyHidden"
 };
-//#endregion
-//#region src/client/row.js
+// src/client/row.js
 /** Title fallback when a source ships no title (usually keyless paths). */
 function hostnameOf(url) {
 	try {
@@ -2331,8 +2318,7 @@ function WebSearchRow({ block, inspect, t }) {
 		onClick: inspect
 	}, [(0, react.createElement)(_deepseek_ai_dsh_client_ui_primitives.IconInspectOutlineRegular, {}), t("row.inspect")]) : null)));
 }
-//#endregion
-//#region src/client/command.js
+// src/client/command.js
 /**
 * Primary command name and its fallback. The host's contribution registry
 * rejects a duplicate name at register time (and a host-catalog collision
@@ -2426,8 +2412,7 @@ function commandOptions({ t, preferred, exaKey, fcKey, fcKeyless, health }) {
 		}
 	];
 }
-//#endregion
-//#region src/client/settings-model.js
+// src/client/settings-model.js
 /** The closed set of host-accepted verification tiers, in card display order. */
 const VERIFY_LEVELS = Object.freeze([
 	"off",
@@ -2448,8 +2433,7 @@ const VERIFY_LEVEL_DEFAULT = "liveness";
 function effectiveVerifyLevel(stored) {
 	return VERIFY_LEVELS.includes(stored) ? stored : VERIFY_LEVEL_DEFAULT;
 }
-//#endregion
-//#region src/client/card.module.css
+// src/client/card.module.css
 var card_module_default = {
 	"badge": "card-module__badge",
 	"badgeMuted": "card-module__badgeMuted",
@@ -2488,8 +2472,7 @@ var card_module_default = {
 	"tabs": "card-module__tabs",
 	"wsx-rot": "card-module__wsx-rot"
 };
-//#endregion
-//#region src/client/index.js
+// src/client/index.js
 const NS = "web-search-ext";
 const EXA_REF = "EXA_API_KEY";
 const FC_REF = "FIRECRAWL_API_KEY";
@@ -3094,7 +3077,6 @@ function apply(ctx) {
 	}, WebSearchRow));
 }
 const name = "web-search-ext";
-//#endregion
 exports.apply = apply;
 exports.inject = inject;
 exports.name = name;

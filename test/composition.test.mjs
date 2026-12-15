@@ -5,9 +5,9 @@
  * own patch engine (applyEntryPatches from @deepseek-ai/cordis-plugin-include,
  * the exact function the host uses) on top of the real layer stack:
  *
- *   BASE_ROWS    — dsh-base@0.2.1-rc.2 rows this patch targets (verbatim
+ *   BASE_ROWS    — dsh-base@0.3.0-rc.2 rows this patch targets (verbatim
  *                  values, verified on the running host)
- *   WEB_APP_ROWS — the @deepseek-ai/dsh-web-app@0.2.1-rc.2 web-profile patch
+ *   WEB_APP_ROWS — the @deepseek-ai/dsh-web-app@0.3.0-rc.2 web-profile patch
  *                  entry that disables the profile-layer `tool-web` row
  *
  * 0.3.1 lesson, encoded as assertions: the 0.3.0 hotfix originally patched
@@ -37,17 +37,16 @@
  * Base fixture source (bump when the host harness updates, and re-verify
  * against the installed @deepseek-ai/dsh-base / dsh-web-app — see the note
  * in AGENTS.md):
- *   - @deepseek-ai/dsh-base@0.2.1-rc.2, cordis.patch.yml rows `web`,
- *     `web-search-deepseek`, `web-fetch-http`, `tool-web`
- *   - @deepseek-ai/dsh-web-app@0.2.1-rc.2, web-profile patch entry `tool-web`
+ *   - @deepseek-ai/dsh-base@0.3.0-rc.2, cordis.patch.yml rows `web`,
+ *     `web-search-deepseek`, `web-deepseek-api`, `web-fetch-http`, `tool-web`
+ *   - @deepseek-ai/dsh-web-app@0.3.0-rc.2, web-profile patch entry `tool-web`
  * Patch engine pin (must match the host's engine semantics):
- *   - @deepseek-ai/cordis-plugin-include@1.0.10
+ *   - @deepseek-ai/cordis-plugin-include@1.2.0
  */
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import yaml from "js-yaml";
-import { applyEntryPatches, entryListSchema } from "@deepseek-ai/cordis-plugin-include";
+import { applyEntryPatches, parseEntryYaml } from "@deepseek-ai/cordis-plugin-include";
 
 let passed = 0;
 function ok(name, fn) {
@@ -57,7 +56,7 @@ function ok(name, fn) {
 }
 
 /**
- * The base rows as shipped in @deepseek-ai/dsh-base@0.2.1-rc.2. The real file
+ * The base rows as shipped in @deepseek-ai/dsh-base@0.3.0-rc.2. The real file
  * is one top-level `- insert:` list; only the rows relevant to this plugin's
  * composition are reproduced here (verbatim config values).
  */
@@ -65,12 +64,16 @@ const BASE_ROWS = [
 	{
 		id: "web",
 		name: "@deepseek-ai/dsh-web",
-		config: { searchProvider: "deepseek-official", fetchProvider: "http" }
+		config: { fetchProvider: "http" }
 	},
 	{
 		id: "web-search-deepseek",
 		name: "@deepseek-ai/dsh-web-search-deepseek",
 		config: { apiKeyEnv: "DEEPSEEK_API_KEY" }
+	},
+	{
+		id: "web-deepseek-api",
+		name: "@deepseek-ai/dsh-web-deepseek-api"
 	},
 	{
 		id: "web-fetch-http",
@@ -84,16 +87,16 @@ const BASE_ROWS = [
 ];
 
 /**
- * The web-profile patch entry from @deepseek-ai/dsh-web-app@0.2.1-rc.2
+ * The web-profile patch entry from @deepseek-ai/dsh-web-app@0.3.0-rc.2
  * (verbatim: the web profile disables the profile-layer tool-web row — the
  * model-facing web tools come from the agent-preset layer instead).
  */
 const WEB_APP_ROWS = [{ id: "tool-web", disabled: true }];
 
-/** Parse a patch file exactly like the loader does (entryListSchema accepts the !!js tag). */
+/** Parse a patch file exactly like the loader does (Include's `!!js` YAML dialect). */
 function loadPatches(file) {
 	const text = readFileSync(file, "utf8");
-	const parsed = yaml.load(text, { schema: entryListSchema });
+	const parsed = parseEntryYaml(text);
 	assert.ok(Array.isArray(parsed), `patch file must parse to a list: ${file}`);
 	return parsed;
 }
@@ -108,7 +111,9 @@ const ourPatches = loadPatches(new URL("../cordis.patch.yml", import.meta.url));
  */
 function compose(bundleFirst, profileRows = []) {
 	const warnings = [];
-	const composed = applyEntryPatches(
+	// 1.2 returns a PatchResult: `data` carries the composed entries (the
+	// 1.0.x API returned the entries array directly).
+	const { data: composed } = applyEntryPatches(
 		[],
 		[{ insert: structuredClone(BASE_ROWS) }, ...(bundleFirst ? ourPatches : []), ...profileRows],
 		(msg) => warnings.push(msg)
@@ -204,6 +209,23 @@ ok("package.json declares @deepseek-ai/dsh-tool-web (the apply-time tool registr
 		manifest.peerDependencies?.["@deepseek-ai/dsh-tool-web"] ?? manifest.dependencies?.["@deepseek-ai/dsh-tool-web"],
 		"dsh-tool-web must be a declared dependency (runtime import of applyWebFetchTool)"
 	);
+});
+
+ok("package.json engines and peer ranges cover the 0.3 harness line", () => {
+	const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+	const range = manifest.engines?.dsh;
+	assert.ok(typeof range === "string", "engines.dsh must be declared");
+	assert.ok(range.includes(">=0.3.0-rc.1 <0.4.0-0"), "engines.dsh must admit the 0.3 prerelease line");
+	for (const peer of [
+		"@deepseek-ai/dsh-credentials",
+		"@deepseek-ai/dsh-launch-environment",
+		"@deepseek-ai/dsh-tool-web",
+		"@deepseek-ai/dsh-web"
+	]) {
+		const peerRange = manifest.peerDependencies?.[peer];
+		assert.ok(typeof peerRange === "string", `${peer} must declare a peer range`);
+		assert.ok(peerRange.includes(">=0.3.0-rc.1 <0.4.0-0"), `${peer} peer range must admit the 0.3 prerelease line`);
+	}
 });
 
 console.log(`# composition: ${passed} passed`);

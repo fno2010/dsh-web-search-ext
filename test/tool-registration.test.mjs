@@ -45,10 +45,12 @@ function ok(name, fn) {
 
 /**
  * Minimal ctx mirroring the surfaces registerWebFetchToolIfAbsent touches:
- * tools (registry contract: register inserts into the GLOBAL layer and
- * throws on a same-layer duplicate; get on this unscoped apply-time ctx
- * sees the global layer only — agent-scoped registrations are invisible,
- * exactly as in ToolRuntime), systemPrompt (section recording), and
+ * tools (0.3 readiness model: per-tool registries are included into the root
+ * via include(), and get() on this unscoped apply-time ctx resolves them —
+ * existing global registrations stay visible; agent-scoped registrations are
+ * invisible), systemPrompt (section recording), agents (the 0.3 web-tool
+ * readiness check lists live agents), effect/on (effect-scoped registration
+ * and host events the readiness registry subscribes to), logger, and
  * web.fetch (the seam — what the tool must route through; in a real host
  * this resolves to our pinned provider).
  */
@@ -60,10 +62,20 @@ function makeCtx({ globalTools = {}, scopedTools = {} } = {}) {
 	const ctx = {
 		tools: {
 			register(definition) {
-				// ToolRuntime contract: duplicates in one layer fail.
+				// Same-layer duplicate contract: duplicates fail, both in a scope
+				// host's ToolRuntime and in the 0.3 root.
 				if (global.has(definition.name)) throw new Error(`duplicate tool in layer: ${definition.name}`);
 				global.set(definition.name, definition);
 				return () => global.delete(definition.name);
+			},
+			// 0.3 include(): a readiness-scoped AgentToolRegistry contributes its
+			// registered definitions to the root; the unscoped get() sees them.
+			include(registry) {
+				for (const definition of registry.getAll()) {
+					if (global.has(definition.name)) throw new Error(`duplicate tool in layer: ${definition.name}`);
+					global.set(definition.name, definition);
+				}
+				return () => {};
 			},
 			// Unscoped apply-time ctx: the global layer only.
 			get: (name) => global.get(name),
@@ -73,6 +85,14 @@ function makeCtx({ globalTools = {}, scopedTools = {} } = {}) {
 			section: (spec) => sections.push(spec),
 			getSectionOrder: (key) => (key === "TOOL_WEB_FETCH" ? 111 : 0)
 		},
+		agents: {
+			list: () => []
+		},
+		effect: (fn) => {
+			fn();
+		},
+		on: () => () => {},
+		logger: { warn() {}, error() {}, info() {}, debug() {} },
 		web: {
 			fetch: async (request, signal) => {
 				webFetchCalls.push({ request, signal });
@@ -116,7 +136,9 @@ await ok("adds the stock web_fetch system-prompt section (order 111)", async () 
 await ok("execution routes through the ctx.web seam (our pinned provider)", async () => {
 	const def = tools.get("web_fetch");
 	const signal = new AbortController().signal;
-	const result = await def.execute({ url: "https://example.com/article" }, { signal });
+	// The 0.3 web_fetch requires a calling agent in its execution context
+	// (0.2 ignored it); a placeholder agent is enough for the seam routing.
+	const result = await def.execute({ url: "https://example.com/article" }, { signal, agent: {} });
 	assert.deepEqual(webFetchCalls, [
 		{ request: { url: "https://example.com/article" }, signal }
 	]);

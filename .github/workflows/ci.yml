@@ -55,7 +55,7 @@ jobs:
   # (AGENTS.md, Releasing step 1).
   #
   # Pinned to the harness line the composition test fixture mirrors
-  # (dsh-base 0.2.1-rc.2). Bump both together when the harness moves.
+  # (dsh-base 0.3.0-rc.2). Bump both together when the harness moves.
   e2e-host:
     runs-on: ubuntu-latest
     steps:
@@ -64,7 +64,7 @@ jobs:
         with:
           node-version: 24
       - name: Install the harness (pinned)
-        run: npm install -g --no-audit --no-fund @deepseek-ai/dsh@0.2.1-rc.2
+        run: npm install -g --no-audit --no-fund @deepseek-ai/dsh@0.3.0-rc.2
       - name: Ensure pnpm (profile install uses it)
         run: pnpm --version || npm install -g pnpm
       - name: Install this plugin into a fresh web profile (README path)

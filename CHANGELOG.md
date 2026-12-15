@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.4.0] - 2026-12-15
+
+### Fixed
+
+- **DeepSeek Harness 0.3.x compatibility**: the plugin now injects the `agents` service required by `dsh-tool-web` 0.3's readiness registry, so `web_fetch` registers through `ctx.tools.include` at apply time instead of failing boot with `cannot get property "agents" without inject`. The same inject list works on 0.2 (which exposes `agents`), so one build serves both lines.
+
+### Changed
+
+- `engines.dsh` and the dsh peer ranges now admit the 0.3.0-rc.1 line in addition to 0.2.1-rc.1 and 0.2.2-rc.1 through 0.2.x (`>=0.2.1-rc.1 <0.3.0-0 || >=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0`).
+- The composition fixture and CI e2e-host job are pinned to dsh 0.3.0-rc.2; tests use `cordis-plugin-include` 1.2.0 (`parseEntryYaml`/`PatchResult.data`) and `semver` for the range matrix. The e2e health probe exchanges the launch token for the host cookie first (0.3 requires authentication on every route).
+- Attribution user-agent bumped to `dsh-web-search-ext/0.4.0`.
+
 ## [0.3.1] - 2026-10-21
 
 ### Added

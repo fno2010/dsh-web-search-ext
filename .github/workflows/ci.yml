@@ -55,7 +55,7 @@ jobs:
   # (AGENTS.md, Releasing step 1).
   #
   # Pinned to the harness line the composition test fixture mirrors
-  # (dsh-base 0.2.1-rc.2). Bump both together when the harness moves.
+  # (dsh-base 0.3.0-rc.2). Bump both together when the harness moves.
   e2e-host:
     runs-on: ubuntu-latest
     steps:
@@ -64,7 +64,7 @@ jobs:
         with:
           node-version: 24
       - name: Install the harness (pinned)
-        run: npm install -g --no-audit --no-fund @deepseek-ai/dsh@0.2.1-rc.2
+        run: npm install -g --no-audit --no-fund @deepseek-ai/dsh@0.3.0-rc.2
       - name: Ensure pnpm (profile install uses it)
         run: pnpm --version || npm install -g pnpm
       - name: Install this plugin into a fresh web profile (README path)
@@ -108,11 +108,13 @@ jobs:
           dsh web --port 0 --no-open >"$log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true' EXIT
-          # Boot prints `dsh web: http://127.0.0.1:<port>` when the server is up.
-          url=""
+          # Boot prints `dsh web: http://127.0.0.1:<port>/?token=...` when the
+          # server is up. Keep the whole line (the token is the one-time
+          # credential a fresh host needs before any route answers).
+          full=""
           for _ in $(seq 1 90); do
-            url="$(grep '^dsh web: http://127.0.0.1:' "$log" | grep -o 'http://127.0.0.1:[0-9]*' | head -1 || true)"
-            [ -n "$url" ] && break
+            full="$(grep '^dsh web: http://127.0.0.1:' "$log" | head -1 | sed -E 's/^dsh web: //' || true)"
+            [ -n "$full" ] && break
             kill -0 "$pid" 2>/dev/null || break
             sleep 1
           done
@@ -134,10 +136,12 @@ jobs:
             echo "e2e-host: FAILED — plugin error in the boot log"
             exit 1
           fi
-          [ -n "$url" ] || { echo "e2e-host: FAILED — boot never reached the server"; exit 1; }
-          # The launch URL answers 303 behind the browser-trust fence, so probe
-          # this plugin's secret-free health route (outside /api) instead: a
-          # 200 proves the server and the plugin's apply-time route are live.
-          base="${url%%/?token=*}"
-          curl -fsS -o /dev/null "$base/web-search-ext/health" || { echo "e2e-host: FAILED — server/plugin route not responding"; exit 1; }
-          echo "e2e-host: boot OK ($url) — plugin tree loaded, no import/load failures"
+          [ -n "$full" ] || { echo "e2e-host: FAILED — boot never reached the server"; exit 1; }
+          # dsh 0.3 requires authentication on every route (0.2 left this
+          # plugin route open outside /api). Exchange the launch token for the
+          # host cookie, then probe the secret-free health route with it.
+          base="${full%%/?token=*}"
+          jar="$(mktemp)"
+          curl -fsS -o /dev/null -c "$jar" "$full" || { echo "e2e-host: FAILED — launch token exchange failed"; exit 1; }
+          curl -fsS -o /dev/null -b "$jar" "$base/web-search-ext/health" || { echo "e2e-host: FAILED — server/plugin route not responding"; exit 1; }
+          echo "e2e-host: boot OK ($base) — plugin tree loaded, no import/load failures"

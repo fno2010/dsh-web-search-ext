@@ -40,17 +40,17 @@
   ],
   "engines": {
     "node": ">=22",
-    "dsh": ">=0.2.1-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.1-rc.1 <0.3.0-0 || >=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.18.5"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.5",
-    "@deepseek-ai/dsh-credentials": "^0.2.1-rc.1",
-    "@deepseek-ai/dsh-launch-environment": "^0.2.1-rc.1",
-    "@deepseek-ai/dsh-tool-web": "^0.2.1-rc.1",
-    "@deepseek-ai/dsh-web": "^0.2.1-rc.1"
+    "@deepseek-ai/dsh-credentials": ">=0.2.1-rc.1 <0.3.0-0 || >=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-launch-environment": ">=0.2.1-rc.1 <0.3.0-0 || >=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-tool-web": ">=0.2.1-rc.1 <0.3.0-0 || >=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0",
+    "@deepseek-ai/dsh-web": ">=0.2.1-rc.1 <0.3.0-0 || >=0.2.2-rc.1 <0.3.0-0 || >=0.3.0-rc.1 <0.4.0-0"
   },
   "dsh": {
     "bundle": {
@@ -70,9 +70,9 @@
     }
   },
   "devDependencies": {
-    "@deepseek-ai/cordis-plugin-include": "^1.0.10",
+    "@deepseek-ai/cordis-plugin-include": "^1.2.0",
     "@tsdown/css": "^0.22.14",
-    "js-yaml": "^4.3.1",
+    "semver": "^7.8.6",
     "tsdown": "^0.22.14"
   }
 }

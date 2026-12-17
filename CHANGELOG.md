@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.4.2] - 2026-12-17
+
+### Changed
+
+- **Settings page layout**: the settings section now renders as a full page in the dsh 0.3 settings shell — page header, underlined Settings/Health tabs, and grouped Search / Verification / API keys / Fetch sections with fields in gray panels — instead of the old collapsed card. The Health tab uses the same panel rhythm, field labels are tied to their controls, and the settings navigation uses a globe icon (`settings.section.icon`) instead of the shell's generic gear.
+- Attribution user-agent bumped to `dsh-web-search-ext/0.4.2`.
+
 ## [0.4.1] - 2026-12-15
 
 ### Fixed

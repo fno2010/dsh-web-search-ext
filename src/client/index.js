@@ -23,7 +23,7 @@
 // shadow — and the card renders them disabled up front.
 
 import { createElement as h, useState, useEffect, useRef } from "react";
-import { IconChevronDownOutlineRegular, IconLoadingOutlineRegular } from "@deepseek-ai/dsh-client-ui-primitives";
+import { IconGlobeOutlineRegular, IconLoadingOutlineRegular } from "@deepseek-ai/dsh-client-ui-primitives";
 import { en, zh } from "./locales.js";
 import { WebSearchRow } from "./row.js";
 import { HEALTH_ROUTE, PROBE_ROUTE, parseHealth, formatDuration, ageOf } from "./health.js";
@@ -103,9 +103,6 @@ function commandLineText(t) {
 
 function WebSearchExtCard(props) {
   const { t, scope, api, remote } = props;
-  // Collapsed by default, like the built-in plugin cards and the
-  // third-party mirror shipped by dsh-market.
-  const [open, setOpen] = useState(false);
   // Settings/Health tabs (C2); the settings form is the default pane.
   const [tab, setTab] = useState("settings");
   const [snap, setSnap] = useState(null);
@@ -251,13 +248,15 @@ function WebSearchExtCard(props) {
     // writes that the live process environment would shadow, so render the
     // input disabled up front — exactly what describe().writable is for.
     const readOnly = st.configured && !st.writable;
+    const inputId = `dsw-websearch-key-${ref.toLowerCase()}`;
     return h("div", { className: css.field },
       h("div", { className: css.head },
-        h("label", { className: css.label }, t(labelKey)),
+        h("label", { className: css.label, htmlFor: inputId }, t(labelKey)),
         h("span", { className: css.badges },
           h("span", { className: st.configured ? css.badge : css.badgeMuted }, t(st.configured ? "keySet" : "keyUnset")))
       ),
       h("input", {
+        id: inputId,
         className: css.input,
         type: "password",
         autoComplete: "off",
@@ -271,11 +270,13 @@ function WebSearchExtCard(props) {
   }
 
   function textField(labelKey, field, type, min) {
+    const inputId = `dsw-websearch-${field}`;
     return h("div", { className: css.field },
       h("div", { className: css.head },
-        h("label", { className: css.label }, t(labelKey))
+        h("label", { className: css.label, htmlFor: inputId }, t(labelKey))
       ),
       h("input", {
+        id: inputId,
         className: css.input,
         type: type,
         min: min,
@@ -286,124 +287,144 @@ function WebSearchExtCard(props) {
     );
   }
 
-  return h("div", { className: `${css.card}${open ? ` ${css.cardOpen}` : ""}` },
-    h("button", {
-      type: "button",
-      className: css.header,
-      "aria-expanded": open,
-      onClick: () => setOpen((o) => !o)
-    },
-      h("div", { className: css.headText },
-        h("div", { className: css.name }, t("title")),
-        h("div", { className: css.description }, t("description"))
+  return h("div", { className: css.page },
+    h("header", { className: css.pageHeader },
+      h("div", { className: css.titleRow },
+        h("h3", { className: css.pageTitle }, t("title")),
+        dirty && !saving ? h("span", { className: css.pending }, t("pending")) : null
       ),
-      dirty && !saving
-        ? h("span", { className: css.pending }, t("pending"))
-        : null,
-      h("span", { className: open ? `${css.chevron} ${css.chevronOpen}` : css.chevron },
-        h(IconChevronDownOutlineRegular, { size: 14 }))
+      h("p", { className: css.pageDescription }, t("description"))
     ),
-    open
-      ? h("div", { className: css.body },
-          h("div", { className: css.tabs, role: "tablist" },
-            h("button", {
-              type: "button",
-              role: "tab",
-              id: "dsw-websearch-tab-settings",
-              "aria-controls": "dsw-websearch-panel-settings",
-              className: tab === "settings" ? `${css.tab} ${css.tabActive}` : css.tab,
-              "aria-selected": tab === "settings",
-              onClick: () => setTab("settings")
-            }, t("health.settings")),
-            h("button", {
-              type: "button",
-              role: "tab",
-              id: "dsw-websearch-tab-health",
-              "aria-controls": "dsw-websearch-panel-health",
-              className: tab === "health" ? `${css.tab} ${css.tabActive}` : css.tab,
-              "aria-selected": tab === "health",
-              onClick: () => setTab("health")
-            }, t("health.tab"))
+    h("div", { className: css.tabs, role: "tablist", "aria-label": t("title") },
+      h("button", {
+        type: "button",
+        role: "tab",
+        id: "dsw-websearch-tab-settings",
+        "aria-controls": "dsw-websearch-panel-settings",
+        className: tab === "settings" ? `${css.tab} ${css.tabActive}` : css.tab,
+        "aria-selected": tab === "settings",
+        onClick: () => setTab("settings")
+      }, t("health.settings")),
+      h("button", {
+        type: "button",
+        role: "tab",
+        id: "dsw-websearch-tab-health",
+        "aria-controls": "dsw-websearch-panel-health",
+        className: tab === "health" ? `${css.tab} ${css.tabActive}` : css.tab,
+        "aria-selected": tab === "health",
+        onClick: () => setTab("health")
+      }, t("health.tab"))
+    ),
+    tab === "settings"
+      ? h("div", {
+          className: css.settingsPane,
+          role: "tabpanel",
+          id: "dsw-websearch-panel-settings",
+          "aria-labelledby": "dsw-websearch-tab-settings"
+        },
+          ro ? h("p", { className: css.readOnly, role: "status" }, t("readOnly")) : null,
+          h("section", { className: css.section, "aria-labelledby": "dsw-websearch-section-search" },
+            h("div", { className: css.sectionHead },
+              h("h4", { id: "dsw-websearch-section-search", className: css.sectionTitle }, t("sectionSearch")),
+              h("p", { className: css.sectionHint }, t("sectionSearchHint"))
+            ),
+            h("div", { className: css.panel },
+              h("div", { className: css.field },
+                h("div", { className: css.head },
+                  h("label", { className: css.label, htmlFor: "dsw-websearch-preferred" }, t("preferred"))
+                ),
+                h("select", {
+                  id: "dsw-websearch-preferred",
+                  className: css.input,
+                  disabled: ro,
+                  value: String(draft?.preferred ?? "exa"),
+                  onChange: (e) => setField("preferred", e.target.value)
+                },
+                  h("option", { value: "exa" }, "exa"),
+                  h("option", { value: "firecrawl" }, "firecrawl"))
+              ),
+              textField("numResults", "numResults", "number", "1"),
+              textField("maxSnippetChars", "maxSnippetChars", "number", "1"),
+              textField("cooldown", "rateLimitCooldownSec", "number", "0")
+            )
           ),
-          tab === "settings"
-            ? h("div", {
-                className: css.settingsPane,
-                role: "tabpanel",
-                id: "dsw-websearch-panel-settings"
-              },
-                h("p", { className: css.hint }, commandLineText(t)),
-                h("div", { className: css.field },
-                  h("div", { className: css.head },
-                    h("label", { className: css.label }, t("preferred"))
-                  ),
-                  h("select", {
-                    className: css.input,
-                    disabled: ro,
-                    value: String(draft?.preferred ?? "exa"),
-                    onChange: (e) => setField("preferred", e.target.value)
-                  },
-                    h("option", { value: "exa" }, "exa"),
-                    h("option", { value: "firecrawl" }, "firecrawl"))
+          h("section", { className: css.section, "aria-labelledby": "dsw-websearch-section-verify" },
+            h("div", { className: css.sectionHead },
+              h("h4", { id: "dsw-websearch-section-verify", className: css.sectionTitle }, t("sectionVerify")),
+              h("p", { className: css.sectionHint }, t("sectionVerifyHint"))
+            ),
+            h("div", { className: css.panel },
+              // C6: verification tier. The host resolves it per call, so a
+              // saved change applies from the next web_search onward — no restart.
+              h("div", { className: css.field },
+                h("div", { className: css.head },
+                  h("label", { className: css.label, htmlFor: "dsw-websearch-verify-level" }, t("verifyLevel"))
                 ),
-                // C6: verification tier. The host resolves it per call
-                // (installSettingsSection hot-swaps the config source on
-                // every write), so a saved change applies from the next
-                // web_search onward — no restart.
-                h("div", { className: css.field },
-                  h("div", { className: css.head },
-                    h("label", { className: css.label }, t("verifyLevel"))
-                  ),
-                  h("select", {
-                    className: css.input,
-                    disabled: ro,
-                    value: effectiveVerifyLevel(draft?.verifyLevel),
-                    onChange: (e) => setField("verifyLevel", e.target.value)
-                  },
-                    ...VERIFY_LEVELS.map((level) => h("option", { value: level }, level))),
-                  h("p", { className: css.hint }, t("verifyLevelHint"))
-                ),
-                textField("numResults", "numResults", "number", "1"),
-                textField("maxSnippetChars", "maxSnippetChars", "number", "1"),
-                textField("cooldown", "rateLimitCooldownSec", "number", "0"),
-                h("div", { className: css.field },
-                  h("div", { className: css.head },
-                    h("label", { className: css.label }, t("keyless")),
-                    h("input", {
-                      type: "checkbox",
-                      className: css.check,
-                      disabled: ro,
-                      checked: draft ? !!draft.firecrawlKeyless : true,
-                      onChange: (e) => setField("firecrawlKeyless", e.target.checked)
-                    })
-                  )
-                ),
-                keyField("exaKey", EXA_REF, keyDraft.exa, (v) => setKey("exa", v), keyState.exa),
-                keyField("firecrawlKey", FC_REF, keyDraft.fc, (v) => setKey("fc", v), keyState.fc),
-                h("div", { className: css.footer },
-                  status.kind === "error"
-                    ? h("p", { className: css.failed }, t("error"), " ", status.msg)
-                    : status.kind === "saved"
-                      ? h("p", { className: css.hint, style: { flex: 1, margin: 0 } }, t("saved"))
-                      : null,
-                  h("button", {
-                    type: "button",
-                    className: css.discard,
-                    disabled: !busy || saving || ro,
-                    onClick: discard
-                  }, t("discard")),
-                  h("button", {
-                    type: "button",
-                    className: css.save,
-                    disabled: !busy || saving || ro,
-                    onClick: () => save()
-                  }, saving ? h("span", { style: { display: "inline-flex", alignItems: "center", gap: 6 } },
-                    h("span", { className: css.spin }, h(IconLoadingOutlineRegular, { size: 16 })),
-                    t("saving")) : t("save"))
-                )
+                h("select", {
+                  id: "dsw-websearch-verify-level",
+                  className: css.input,
+                  disabled: ro,
+                  value: effectiveVerifyLevel(draft?.verifyLevel),
+                  onChange: (e) => setField("verifyLevel", e.target.value)
+                },
+                  ...VERIFY_LEVELS.map((level) => h("option", { value: level }, level))),
+                h("p", { className: css.hint }, t("verifyLevelHint"))
               )
-            : h(HealthTab, { t, panelId: "dsw-websearch-panel-health" })
+            )
+          ),
+          h("section", { className: css.section, "aria-labelledby": "dsw-websearch-section-keys" },
+            h("div", { className: css.sectionHead },
+              h("h4", { id: "dsw-websearch-section-keys", className: css.sectionTitle }, t("sectionKeys")),
+              h("p", { className: css.sectionHint }, t("sectionKeysHint"))
+            ),
+            h("div", { className: css.panel },
+              keyField("exaKey", EXA_REF, keyDraft.exa, (v) => setKey("exa", v), keyState.exa),
+              keyField("firecrawlKey", FC_REF, keyDraft.fc, (v) => setKey("fc", v), keyState.fc)
+            )
+          ),
+          h("section", { className: css.section, "aria-labelledby": "dsw-websearch-section-fetch" },
+            h("div", { className: css.sectionHead },
+              h("h4", { id: "dsw-websearch-section-fetch", className: css.sectionTitle }, t("sectionFetch")),
+              h("p", { className: css.sectionHint }, t("sectionFetchHint"))
+            ),
+            h("div", { className: css.panel },
+              h("div", { className: `${css.field} ${css.toggleField}` },
+                h("label", { className: css.label, htmlFor: "dsw-websearch-keyless" }, t("keyless")),
+                h("input", {
+                  id: "dsw-websearch-keyless",
+                  type: "checkbox",
+                  className: css.toggle,
+                  disabled: ro,
+                  checked: draft ? !!draft.firecrawlKeyless : true,
+                  onChange: (e) => setField("firecrawlKeyless", e.target.checked)
+                })
+              )
+            )
+          ),
+          h("p", { className: css.note }, commandLineText(t)),
+          h("div", { className: css.footer },
+            status.kind === "error"
+              ? h("p", { className: css.failed }, t("error"), " ", status.msg)
+              : status.kind === "saved"
+                ? h("p", { className: css.savedNote }, t("saved"))
+                : null,
+            h("button", {
+              type: "button",
+              className: css.discard,
+              disabled: !busy || saving || ro,
+              onClick: discard
+            }, t("discard")),
+            h("button", {
+              type: "button",
+              className: css.save,
+              disabled: !busy || saving || ro,
+              onClick: () => save()
+            }, saving
+              ? h("span", { className: css.saving }, h(IconLoadingOutlineRegular, { size: 16 }), t("saving"))
+              : t("save"))
+          )
         )
-      : null
+      : h(HealthTab, { t, panelId: "dsw-websearch-panel-health" })
   );
 }
 
@@ -510,10 +531,10 @@ function HealthTab({ t, panelId }) {
   function section(title, headExtra, ...rows) {
     return h("div", { className: css.healthSection },
       h("div", { className: css.healthSectionHead },
-        h("div", { className: css.healthSectionTitle }, title),
+        h("h4", { className: css.sectionTitle }, title),
         headExtra
       ),
-      ...rows);
+      h("div", { className: css.panel }, ...rows));
   }
 
   function row(label, value) {
@@ -598,6 +619,11 @@ function HealthTab({ t, panelId }) {
     backendSection("fetch", fetchRows),
     section(t("health.cooldowns"), null, ...cooldownRows)
   );
+}
+
+/** Settings navigation icon: a globe (web search/fetch) instead of the shell's generic gear. */
+function WebSearchExtSectionIcon({ size }) {
+  return h(IconGlobeOutlineRegular, { size: typeof size === "number" ? size : 16 });
 }
 
 function apply(ctx) {
@@ -712,6 +738,13 @@ function apply(ctx) {
     locale: NS,
     inject: () => ({ t, scope, api, remote })
   }, WebSearchExtCard));
+
+  // Settings navigation icon for the section (the shell's default glyph is a
+  // generic gear). `size` is pixels from the shell; `active` is ignored.
+  ctx.slots.inject("settings.section.icon", () => ctx.slots.register({
+    name: "settings.section.icon",
+    id: NS
+  }, WebSearchExtSectionIcon));
 
   // web_search toolview card (C1): shadow the host's built-in web row for
   // the `web_search` tool. Keyed slots resolve by (key, priority): the host

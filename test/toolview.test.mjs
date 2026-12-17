@@ -553,7 +553,18 @@ const tEcho = (key, params) =>
 	ok("committed bundle: settings card registers settings.section (both entry ids)");
 }
 
+{
+	const bundle = readFileSync(new URL("../client/client.js", import.meta.url), "utf8");
+	// Custom navigation icon for the settings section: the globe replaces the
+	// shell's generic gear (both entry ids, matching the section's id).
+	const iconRe = /ctx\.slots\.register\(\s*\{([^{}]*)\}\s*,\s*WebSearchExtSectionIcon\)/g;
+	const hits = [...bundle.matchAll(iconRe)].filter(([, opts]) =>
+		/name:\s*"settings\.section\.icon"/.test(opts) && /id:\s*NS\b/.test(opts));
+	assert.equal(hits.length, 2, "bundle registers the settings section icon under both entry ids");
+	ok("committed bundle: settings section icon registers under both entry ids");
+}
+
 // Sentinel: the scenario count lives in-test, never in docs.
-assert.equal(passed, 26, "scenario sentinel");
+assert.equal(passed, 27, "scenario sentinel");
 
 console.log(`\nAll ${passed} toolview model scenarios passed.`);

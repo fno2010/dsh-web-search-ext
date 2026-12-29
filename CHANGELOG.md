@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.4.3] - 2026-12-29
+
+### Changed
+
+- **DeepSeek Harness 0.4.x compatibility**: `engines.dsh` and the dsh peer ranges now admit the 0.4.0 line (`>=0.4.0-alpha.1 <0.5.0-0`) in addition to 0.2.x and 0.3.x. The composed web seam, `tool-web` profile row, settings section, command picker, and `web_fetch` registration APIs are unchanged on 0.4.0-rc.1.
+- The composition fixture and CI e2e-host job are pinned to dsh 0.4.0-rc.1; `cordis-plugin-include` moves to 1.3.0 matching the 0.4 host.
+- Attribution user-agent bumped to `dsh-web-search-ext/0.4.3`.
+
 ## [0.4.2] - 2026-12-17
 
 ### Changed

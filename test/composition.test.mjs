@@ -5,9 +5,9 @@
  * own patch engine (applyEntryPatches from @deepseek-ai/cordis-plugin-include,
  * the exact function the host uses) on top of the real layer stack:
  *
- *   BASE_ROWS    — dsh-base@0.3.0-rc.2 rows this patch targets (verbatim
+ *   BASE_ROWS    — dsh-base@0.4.0-rc.1 rows this patch targets (verbatim
  *                  values, verified on the running host)
- *   WEB_APP_ROWS — the @deepseek-ai/dsh-web-app@0.3.0-rc.2 web-profile patch
+ *   WEB_APP_ROWS — the @deepseek-ai/dsh-web-app@0.4.0-rc.1 web-profile patch
  *                  entry that disables the profile-layer `tool-web` row
  *
  * 0.3.1 lesson, encoded as assertions: the 0.3.0 hotfix originally patched
@@ -37,11 +37,11 @@
  * Base fixture source (bump when the host harness updates, and re-verify
  * against the installed @deepseek-ai/dsh-base / dsh-web-app — see the note
  * in AGENTS.md):
- *   - @deepseek-ai/dsh-base@0.3.0-rc.2, cordis.patch.yml rows `web`,
+ *   - @deepseek-ai/dsh-base@0.4.0-rc.1, cordis.patch.yml rows `web`,
  *     `web-search-deepseek`, `web-deepseek-api`, `web-fetch-http`, `tool-web`
- *   - @deepseek-ai/dsh-web-app@0.3.0-rc.2, web-profile patch entry `tool-web`
+ *   - @deepseek-ai/dsh-web-app@0.4.0-rc.1, web-profile patch entry `tool-web`
  * Patch engine pin (must match the host's engine semantics):
- *   - @deepseek-ai/cordis-plugin-include@1.2.0
+ *   - @deepseek-ai/cordis-plugin-include@1.3.0
  */
 
 import assert from "node:assert/strict";
@@ -57,7 +57,7 @@ function ok(name, fn) {
 }
 
 /**
- * The base rows as shipped in @deepseek-ai/dsh-base@0.3.0-rc.2. The real file
+ * The base rows as shipped in @deepseek-ai/dsh-base@0.4.0-rc.1. The real file
  * is one top-level `- insert:` list; only the rows relevant to this plugin's
  * composition are reproduced here (verbatim config values).
  */
@@ -88,7 +88,7 @@ const BASE_ROWS = [
 ];
 
 /**
- * The web-profile patch entry from @deepseek-ai/dsh-web-app@0.3.0-rc.2
+ * The web-profile patch entry from @deepseek-ai/dsh-web-app@0.4.0-rc.1
  * (verbatim: the web profile disables the profile-layer tool-web row — the
  * model-facing web tools come from the agent-preset layer instead).
  */
@@ -212,7 +212,7 @@ ok("package.json declares @deepseek-ai/dsh-tool-web (the apply-time tool registr
 	);
 });
 
-ok("engines and peer ranges admit the 0.2.1/0.2.2/0.3 lines and reject 0.4 prereleases", () => {
+ok("engines and peer ranges admit the 0.2.1/0.2.2/0.3/0.4 lines and reject other lines", () => {
 	const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 	const ranges = {
 		"engines.dsh": manifest.engines?.dsh,
@@ -222,7 +222,8 @@ ok("engines and peer ranges admit the 0.2.1/0.2.2/0.3 lines and reject 0.4 prere
 		"@deepseek-ai/dsh-web": manifest.peerDependencies?.["@deepseek-ai/dsh-web"]
 	};
 	// Strict node-semver coverage (npm peer resolution): prerelease branches
-	// must name the line explicitly (0.2.1-rc.1, 0.2.2-rc.1, 0.3.0-rc.1).
+	// must name the line explicitly (0.2.1-rc.1, 0.2.2-rc.1, 0.3.0-rc.1,
+	// 0.4.0-alpha.1).
 	const accept = [
 		"0.2.1-rc.1",
 		"0.2.1",
@@ -232,9 +233,19 @@ ok("engines and peer ranges admit the 0.2.1/0.2.2/0.3 lines and reject 0.4 prere
 		"0.3.0-rc.1",
 		"0.3.0-rc.2",
 		"0.3.0",
-		"0.3.7"
+		"0.3.7",
+		"0.4.0-alpha.1",
+		"0.4.0-rc.1",
+		"0.4.0",
+		"0.4.9"
 	];
-	const reject = ["0.2.1-rc.0", "0.3.0-rc.0", "0.4.0-rc.1", "0.4.0"];
+	const reject = [
+		"0.2.1-rc.0",
+		"0.3.0-rc.0",
+		"0.4.0-alpha.0",
+		"0.5.0-rc.1",
+		"0.5.0"
+	];
 	for (const [name, range] of Object.entries(ranges)) {
 		assert.ok(typeof range === "string", `${name} range must be declared`);
 		for (const version of accept) {
